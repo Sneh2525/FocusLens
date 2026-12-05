@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FocusLens Activity</title>
+  <style>
+    :root { color-scheme: light; font-family: "Aptos", "Segoe UI", sans-serif; color: #202b2a; background: #edf4f1; --bg-soft: #f7faf9; --panel: rgba(255,255,255,0.9); --panel-strong: #ffffff; --line: #dbe5e1; --heading: #142a27; --muted: #60716d; --accent: #176b58; --accent-soft: #eaf6f3; --accent-strong: #0f5347; --warning: #d9862c; --action: #c24c3f; --shadow: 0 18px 32px rgba(19,37,34,0.08); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top, #f9fdfb 0%, #edf4f1 38%, #e9f0ee 100%); color: var(--heading); }
+    header, main { width: min(100% - 40px, 1100px); margin-inline: auto; }
+    .topbar { padding: 28px 0 18px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { margin: 0; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.14em; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(23,107,88,0.08); color: var(--accent-strong); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #7fd4ba, var(--accent)); box-shadow: 0 0 0 3px rgba(23,107,88,0.12); }
+    .title-shell { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-top: 18px; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 1.5rem + 1vw, 3.2rem); line-height: 1.08; letter-spacing: -0.06em; }
+    .intro { margin: 0; max-width: 620px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    main { padding: 14px 0 52px; }
+    .pricing-hero { margin: 8px 0 26px; padding: 28px 28px 22px; border: 1px solid rgba(146,164,158,0.4); border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,0.97), rgba(240,249,246,0.94)); box-shadow: var(--shadow); }
+    .pricing-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+    .eyebrow { color: var(--accent-strong); font-size: 11px; line-height: 1; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .pricing-copy { max-width: 640px; }
+    .pricing-copy h2 { margin: 0; font-size: clamp(1.7rem, 1rem + 1.2vw, 2.6rem); line-height: 1.12; letter-spacing: -0.05em; }
+    .pricing-copy p { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .summary-metrics { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 16px; margin-top: 18px; }
+    .metric { padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,0.7); }
+    .metric dt { margin: 0 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .metric dd { margin: 0; color: var(--heading); font-size: clamp(1.1rem, 0.9rem + 0.3vw, 1.4rem); font-weight: 700; }
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 18px 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,0.8); box-shadow: 0 6px 18px rgba(28,43,40,0.04); }
+    .filter { display: grid; gap: 6px; min-width: 160px; color: #50605b; font-size: 12px; font-weight: 650; }
+    select, button { min-height: 40px; border: 1px solid #cbd6d1; border-radius: 10px; background: #fff; color: #25332f; font: inherit; font-size: 14px; padding: 0 12px; }
+    button { padding-inline: 18px; border-color: var(--accent); background: linear-gradient(180deg, #1b7b66 0%, #176b58 100%); color: #fff; font-weight: 700; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24); }
+    button:hover { background: linear-gradient(180deg, #145d4e 0%, #124f42 100%); }
+    :focus-visible { outline: 3px solid rgba(118,183,165,0.8); outline-offset: 2px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+    .plan { display: flex; flex-direction: column; gap: 18px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,0.82); box-shadow: 0 10px 24px rgba(26,41,38,0.05); }
+    .plan.featured { position: relative; border-color: rgba(23,107,88,0.3); background: linear-gradient(180deg, rgba(240,249,246,0.96), rgba(255,255,255,0.9)); transform: translateY(-2px); }
+    .plan.featured::before { content: "Recommended"; position: absolute; top: 16px; right: 18px; padding: 6px 10px; border-radius: 999px; background: rgba(23,107,88,0.12); color: var(--accent-strong); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .plan-label { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .plan h3 { margin: 0; font-size: 1.65rem; letter-spacing: -0.05em; }
+    .price { display: flex; align-items: flex-end; gap: 8px; }
+    .amount { font-size: 2.3rem; letter-spacing: -0.07em; font-weight: 800; }
+    .period { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    .plan-copy { margin: 0; color: var(--muted); line-height: 1.7; }
+    .feature-list { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }
+    .feature-list li { display: flex; align-items: flex-start; gap: 10px; color: #2b3836; line-height: 1.5; }
+    .feature-list li::before { content: "✓"; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(23,107,88,0.12); color: var(--accent-strong); font-size: 0.75rem; font-weight: 800; }
+    .plan .cta { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 12px; padding: 0 18px; border: 1px solid var(--line); background: #fff; color: var(--accent-strong); font-weight: 700; text-decoration: none; }
+    .plan.featured .cta { background: linear-gradient(180deg, #1b7b66 0%, #176b58 100%); border-color: transparent; color: #fff; }
+    .results-line { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 10px; color: var(--muted); font-size: 13px; }
+    .app-group { padding: 18px 0 20px; border-bottom: 1px solid #dce4e0; }
+    .app-heading { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; font-size: 18px; }
+    .count { color: #72807b; font-size: 13px; font-weight: 400; }
+    .priority-group { margin: 15px 0 0 12px; }
+    .priority-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #455550; font-size: 13px; font-weight: 700; }
+    .priority-heading .count { font-size: 12px; }
+    .message { margin: 0 0 8px 2px; padding: 12px 14px; border: 1px solid #e0e7e3; border-left: 3px solid #80918a; border-radius: 4px; background: #fff; }
+    .message.action { border-left-color: #c4473a; }
+    .message.review { border-left-color: #c38420; }
+    .message.fyi { border-left-color: #36806f; }
+    .message-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 7px; }
+    .badge { border-radius: 3px; padding: 3px 7px; background: #e9eeeb; color: #465650; font-size: 11px; font-weight: 700; }
+    .action .badge { background: #fbe9e6; color: #922f26; }
+    .review .badge { background: #fbf1dd; color: #81540d; }
+    .fyi .badge { background: #e5f1ed; color: #245f51; }
+    time { color: #72807b; font-size: 12px; }
+    .message p { margin: 0; color: #293632; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .empty { margin-top: 24px; padding: 24px; border: 1px dashed #cbd6d1; border-radius: 5px; color: #63716d; text-align: center; }
+    @media (max-width: 560px) {
+      header, main { width: min(100% - 28px, 980px); }
+      .topbar { padding-top: 22px; }
+      .filter { flex: 1 1 100%; }
+      .filters button { width: 100%; }
+      .priority-group { margin-left: 4px; }
+      .message { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <p class="brand">FOCUSLENS</p>
+    <h1>Recent messages</h1>
+    <p class="intro">Messages from your apps, grouped by priority.</p>
+  </header>
+  <main>
+    <section class="pricing-hero" aria-labelledby="pricing-title">
+      <div class="pricing-header">
+        <div class="eyebrow">Plan options</div>
+        <span class="tag">FocusLens</span>
+      </div>
+      <div class="pricing-copy">
+        <h2 id="pricing-title">Choose the signal level that matches how you work.</h2>
+        <p>Keep your activity private, surface only high-value moments, and let the dashboard become a calmer place to review what matters.</p>
+      </div>
+      <dl class="summary-metrics" aria-label="FocusLens summary">
+        <div class="metric">
+          <dt>Local-first</dt>
+          <dd>Always on-device</dd>
+        </div>
+        <div class="metric">
+          <dt>Priority lens</dt>
+          <dd>Action + review</dd>
+        </div>
+        <div class="metric">
+          <dt>Review flow</dt>
+          <dd>Fast daily scan</dd>
+        </div>
+      </dl>
+    </section>
+
+    <form class="filters" method="get">
+      <label class="filter">App
+        <select name="app">
+          <option value="all" {% if selected_app == "all" %}selected{% endif %}>All apps</option>
+          {% for name in app_names %}
+          <option value="{{ name }}" {% if selected_app == name %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="filter">Priority
+        <select name="priority">
+          <option value="all" {% if selected_priority == "all" %}selected{% endif %}>All priorities</option>
+          {% for key, label in priority_labels.items() %}
+          <option value="{{ key }}" {% if selected_priority == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="filter">Date
+        <select name="period">
+          <option value="all" {% if selected_period == "all" %}selected{% endif %}>Any time</option>
+          <option value="today" {% if selected_period == "today" %}selected{% endif %}>Today</option>
+          <option value="week" {% if selected_period == "week" %}selected{% endif %}>Last 7 days</option>
+        </select>
+      </label>
+      <button type="submit">Apply filters</button>
+    </form>
+
+    <section class="pricing-grid" aria-label="Plan comparison">
+      <article class="plan">
+        <div class="plan-head">
+          <div>
+            <p class="plan-label">Core</p>
+            <h3>Local</h3>
+          </div>
+        </div>
+        <div class="price"><span class="amount">—</span><span class="period">for solo work</span></div>
+        <p class="plan-copy">Built for the user who wants quieter context tracking and a clear signal without constant supervision.</p>
+        <ul class="feature-list">
+          <li>Active-window monitoring</li>
+          <li>Session grouping and local review</li>
+          <li>Priority-based notification flow</li>
+        </ul>
+        <a class="cta" href="#">Choose Local</a>
+      </article>
+
+      <article class="plan featured">
+        <div class="plan-head">
+          <div>
+            <p class="plan-label">Most popular</p>
+            <h3>Signal</h3>
+          </div>
+        </div>
+        <div class="price"><span class="amount">—</span><span class="period">recommended</span></div>
+        <p class="plan-copy">A balanced setup for high-focus professionals who need sharper insights, faster triage, and better daily decisions.</p>
+        <ul class="feature-list">
+          <li>Local reasoning for important events</li>
+          <li>Urgency and relevance scoring</li>
+          <li>Optional cloud escalation on standout findings</li>
+        </ul>
+        <a class="cta" href="#">Start with Signal</a>
+      </article>
+
+      <article class="plan">
+        <div class="plan-head">
+          <div>
+            <p class="plan-label">Advanced</p>
+            <h3>Flow</h3>
+          </div>
+        </div>
+        <div class="price"><span class="amount">—</span><span class="period">for teams</span></div>
+        <p class="plan-copy">Designed for larger workflows where context review, escalation, and recurring patterns matter across a day of work.</p>
+        <ul class="feature-list">
+          <li>Deeper review history</li>
+          <li>Shared context summaries</li>
+          <li>Consistent prioritization across sessions</li>
+        </ul>
+        <a class="cta" href="#">Explore Flow</a>
+      </article>
+    </section>
+
+    <div class="results-line"><span>{{ finding_count }} messages</span></div>
+
+    {% for group in app_groups %}
+    <section class="app-group" aria-labelledby="app-{{ loop.index }}">
+      <h2 class="app-heading" id="app-{{ loop.index }}">{{ group.name }} <span class="count">{{ group.count }} messages</span></h2>
+      {% for priority_group in group.priorities %}
+      <section class="priority-group" aria-label="{{ priority_group.label }}">
+        <h3 class="priority-heading">{{ priority_group.label }} <span class="count">{{ priority_group.findings|length }}</span></h3>
+        {% for f in priority_group.findings %}
+        <article class="message {{ priority_group.key }}">
+          <div class="message-meta">
+            <span class="badge">{{ priority_group.label }}</span>
+            <time datetime="{{ f.created_iso }}">{{ f.created_label }}</time>
+          </div>
+          <p>{{ f.text }}</p>
+        </article>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </section>
+    {% else %}
+    <div class="empty">No messages match these filters. Try a different app, priority, or date range.</div>
+    {% endfor %}
+  </main>
+</body>
+</html>
